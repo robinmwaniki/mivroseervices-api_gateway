@@ -1,30 +1,24 @@
 package com.library.apigateway.config;
 
+import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.function.RouterFunction;
-import org.springframework.web.servlet.function.ServerResponse;
-
-
-import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.uri;
-import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
-import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
-import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path;
 
 @Configuration
 public class GatewayRouteConfig {
 
     @Bean
-    public RouterFunction<ServerResponse> gatewayRoutes() {
-        return route("student-service")
-                .route(path("/students/**"), http())
+    public RouteLocator gatewayRoutes(RouteLocatorBuilder builder) {
+        return builder.routes()
+                // Route for Student Service
+                .route("student-service", r -> r.path("/students/**")
+                        .uri("lb://student-service"))
 
-                .before(uri("http://localhost:8082"))
-                .build()
-                .and(route("book-service")
-                        .route(path("/books/**"), http())
+                // Route for Book Service
+                .route("book-service", r -> r.path("/books/**")
+                        .uri("lb://book-service"))
 
-                        .before(uri("http://localhost:8083"))
-                        .build());
+                .build();
     }
 }
