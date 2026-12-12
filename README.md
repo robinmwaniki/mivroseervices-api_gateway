@@ -9,6 +9,23 @@ A multi-service library application built with Spring Boot and Spring Cloud. The
 - **Book Service** — REST API for book-related operations, backed by Spring Data JPA.
 - **Student Service** — REST API for student-related operations; includes OpenFeign for service-to-service HTTP communication.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    CLIENT[Browser / API client] --> GW[Spring Cloud API Gateway]
+    GW -->|Service route| BOOK[Book Service]
+    GW -->|Service route| STUDENT[Student Service]
+    GW -->|Discovery lookup| EUREKA[Eureka Server]
+    BOOK -->|Register / discover| EUREKA
+    STUDENT -->|Register / discover| EUREKA
+    STUDENT -->|OpenFeign| BOOK
+    BOOK --> BOOKDB[(Book PostgreSQL database)]
+    STUDENT --> STUDENTDB[(Student PostgreSQL database)]
+```
+
+Eureka provides service registration and discovery. The gateway is the client-facing entry point, while the student service can call the book service through OpenFeign. Each service has its own datasource configuration.
+
 ## Technology stack
 
 - Java 21
@@ -68,6 +85,8 @@ mivroseervices-api_gateway/
 ```
 
 ## Configuration and security
+
+The committed sample configuration must be treated as development-only. Before running or deploying, move all database credentials into environment-based configuration, rotate any credential that has been used outside a disposable local database, and never expose database passwords in source control.
 
 Service ports, database settings, and Eureka URLs must match across the local environment. Use local environment variables or untracked configuration for credentials. Do not deploy development settings or sample secrets to production.
 
