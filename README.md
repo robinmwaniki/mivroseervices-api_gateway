@@ -95,3 +95,7 @@ Set these in your shell or IDE run configuration. Use unique local passwords and
 ## License
 
 No license file is currently documented in this repository.
+
+## Continuous integration
+
+GitHub Actions verifies the API gateway, Eureka server, book service, and student service independently on Java 21 for pull requests and pushes to `master`. Each module runs its Maven Wrapper `clean verify` build; persistence-backed services use isolated PostgreSQL databases in CI.
